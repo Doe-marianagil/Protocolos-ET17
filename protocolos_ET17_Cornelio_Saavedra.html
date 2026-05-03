@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Protocolos Escolares · ET17 "Cornelio Saavedra"</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #ffffff;
+    --bg2: #f5f5f3;
+    --bg3: #efefec;
+    --text: #1a1a18;
+    --text2: #5f5e5a;
+    --text3: #888780;
+    --border: rgba(0,0,0,0.12);
+    --border2: rgba(0,0,0,0.22);
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --info-bg: #E6F1FB;
+    --info-text: #0C447C;
+    --danger-bg: #FCEBEB;
+    --danger-text: #791F1F;
+    --warn-bg: #FAEEDA;
+    --warn-text: #633806;
+    --success-bg: #EAF3DE;
+    --success-text: #27500A;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1e1e1c;
+      --bg2: #2a2a27;
+      --bg3: #333330;
+      --text: #f0ede8;
+      --text2: #b4b2a9;
+      --text3: #888780;
+      --border: rgba(255,255,255,0.1);
+      --border2: rgba(255,255,255,0.2);
+      --info-bg: #0c2d4a;
+      --info-text: #85B7EB;
+      --danger-bg: #3a1a1a;
+      --danger-text: #F09595;
+      --warn-bg: #3a2a10;
+      --warn-text: #FAC775;
+      --success-bg: #1a2e10;
+      --success-text: #97C459;
+    }
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg3);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0 0 40px;
+  }
+  .app {
+    max-width: 620px;
+    margin: 0 auto;
+    padding: 0 16px;
+  }
+  .header {
+    background: var(--bg);
+    border-bottom: 0.5px solid var(--border);
+    padding: 18px 16px 16px;
+    margin: 0 -16px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .header-top { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+  .school-badge {
+    width: 42px; height: 42px;
+    border-radius: var(--radius-md);
+    background: #185FA5;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600; color: #E6F1FB;
+    flex-shrink: 0;
+  }
+  .school-name { font-size: 14px; font-weight: 600; color: var(--text); line-height: 1.3; }
+  .school-sub { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .app-title { font-size: 12px; color: var(--text3); margin-top: 6px; }
+  .search-bar { margin-bottom: 20px; }
+  .search-bar input {
+    width: 100%; padding: 11px 14px; font-size: 15px;
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius-md);
+    background: var(--bg); color: var(--text);
+    outline: none;
+  }
+  .search-bar input:focus { border-color: #185FA5; box-shadow: 0 0 0 3px rgba(24,95,165,0.12); }
+  .sec-title {
+    font-size: 11px; font-weight: 600; color: var(--text3);
+    text-transform: uppercase; letter-spacing: 0.06em;
+    margin-bottom: 12px;
+  }
+  .urgentes { margin-bottom: 24px; }
+  .urgente-strip {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--danger-bg);
+    border-radius: var(--radius-md);
+    padding: 11px 14px; margin-bottom: 8px;
+    cursor: pointer; text-decoration: none;
+    transition: opacity 0.15s;
+  }
+  .urgente-strip:hover { opacity: 0.85; }
+  .us-label { font-size: 13px; font-weight: 600; color: var(--danger-text); }
+  .us-num { font-size: 20px; font-weight: 700; color: var(--danger-text); }
+  .us-desc { font-size: 11px; color: var(--danger-text); opacity: 0.75; margin-top: 1px; }
+  .categories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 24px; }
+  .cat-btn {
+    padding: 16px 12px; border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg); background: var(--bg);
+    cursor: pointer; text-align: center;
+    transition: background 0.15s;
+  }
+  .cat-btn:hover { background: var(--bg2); }
+  .cat-icon { font-size: 22px; margin-bottom: 8px; }
+  .cat-label { font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.3; }
+  .cat-sub { font-size: 11px; color: var(--text3); margin-top: 3px; }
+  .protocol-card {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  .protocol-header {
+    padding: 14px 16px; cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    transition: background 0.15s;
+  }
+  .protocol-header:hover { background: var(--bg2); }
+  .ph-left { flex: 1; min-width: 0; }
+  .ptitle { font-size: 14px; font-weight: 600; color: var(--text); line-height: 1.3; }
+  .psub { font-size: 12px; color: var(--text2); margin-top: 2px; line-height: 1.3; }
+  .ph-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .pbadge { font-size: 11px; padding: 3px 9px; border-radius: 99px; font-weight: 600; white-space: nowrap; }
+  .bd { background: var(--danger-bg); color: var(--danger-text); }
+  .bw { background: var(--warn-bg); color: var(--warn-text); }
+  .bi { background: var(--info-bg); color: var(--info-text); }
+  .bs { background: var(--success-bg); color: var(--success-text); }
+  .chevron { color: var(--text3); font-size: 11px; transition: transform 0.2s; display: inline-block; }
+  .chevron.open { transform: rotate(90deg); }
+  .protocol-body { display: none; border-top: 0.5px solid var(--border); padding: 16px; }
+  .protocol-body.open { display: block; }
+  .steps { list-style: none; }
+  .step { display: flex; gap: 10px; margin-bottom: 12px; }
+  .sn {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--bg2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600; color: var(--text2);
+    flex-shrink: 0; margin-top: 2px;
+  }
+  .sn.u { background: var(--danger-bg); color: var(--danger-text); }
+  .st { font-size: 13px; color: var(--text); line-height: 1.55; }
+  .st b { font-weight: 600; }
+  .note-box {
+    background: var(--bg2); border-radius: var(--radius-md);
+    padding: 10px 12px; margin-top: 10px;
+    font-size: 12px; color: var(--text2); line-height: 1.55;
+  }
+  .tec-box {
+    background: var(--info-bg); border-radius: var(--radius-md);
+    padding: 10px 12px; margin-top: 8px;
+    font-size: 12px; color: var(--info-text); line-height: 1.55;
+  }
+  .tec-box b { font-weight: 600; }
+  .contact-row { display: flex; align-items: center; gap: 8px; font-size: 13px; margin-top: 8px; color: var(--text2); }
+  .contact-row a { color: var(--info-text); text-decoration: none; font-weight: 600; }
+  .back-btn {
+    background: none; border: none; color: var(--text2);
+    font-size: 13px; cursor: pointer; padding: 0;
+    margin-bottom: 14px; display: flex; align-items: center; gap: 4px;
+  }
+  .back-btn:hover { color: var(--text); }
+  .empty { text-align: center; padding: 40px; color: var(--text2); font-size: 14px; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .footer {
+    text-align: center; font-size: 11px; color: var(--text3);
+    padding-top: 24px; border-top: 0.5px solid var(--border);
+    margin-top: 24px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <div class="header-top">
+      <div class="school-badge">ET17</div>
+      <div>
+        <div class="school-name">Esc. Técnica 17 DE 13 "Cornelio Saavedra"</div>
+        <div class="school-sub">Nivel secundario técnico · GCBA</div>
+      </div>
+    </div>
+    <div class="app-title">Protocolos de intervención docente · Reglamentación vigente</div>
+  </div>
+
+  <div id="home-view" class="view active">
+    <div class="search-bar">
+      <input type="text" id="search-input" placeholder="Buscar situación o protocolo..." oninput="filterP(this.value)" autocomplete="off" />
+    </div>
+
+    <div id="search-results"></div>
+
+    <div id="urgentes-section" class="urgentes">
+      <div class="sec-title">Contactos de emergencia</div>
+      <a class="urgente-strip" href="tel:107">
+        <div><div class="us-label">SAME</div><div class="us-desc">Emergencias médicas</div></div>
+        <div class="us-num">107</div>
+      </a>
+      <a class="urgente-strip" href="tel:911">
+        <div><div class="us-label">Emergencias</div><div class="us-desc">Policía / bomberos</div></div>
+        <div class="us-num">911</div>
+      </a>
+      <a class="urgente-strip" href="tel:102">
+        <div><div class="us-label">CDNNyA</div><div class="us-desc">Vulneración de derechos</div></div>
+        <div class="us-num">102</div>
+      </a>
+      <a class="urgente-strip" href="tel:135">
+        <div><div class="us-label">Crisis / suicidio</div><div class="us-desc">Asistencia al suicida</div></div>
+        <div class="us-num">135</div>
+      </a>
+    </div>
+
+    <div id="cat-section">
+      <div class="sec-title">Protocolos por situación</div>
+      <div class="categories">
+        <div class="cat-btn" onclick="showCat('violencia')"><div class="cat-icon">⚠️</div><div class="cat-label">Violencia y conflicto</div><div class="cat-sub">3 protocolos</div></div>
+        <div class="cat-btn" onclick="showCat('salud')"><div class="cat-icon">🏥</div><div class="cat-label">Salud y urgencias</div><div class="cat-sub">3 protocolos</div></div>
+        <div class="cat-btn" onclick="showCat('vulneracion')"><div class="cat-icon">🔒</div><div class="cat-label">Vulneración de derechos</div><div class="cat-sub">3 protocolos</div></div>
+        <div class="cat-btn" onclick="showCat('taller')"><div class="cat-icon">🔧</div><div class="cat-label">Taller y laboratorio</div><div class="cat-sub">3 protocolos</div></div>
+        <div class="cat-btn" onclick="showCat('convivencia')"><div class="cat-icon">🤝</div><div class="cat-label">Convivencia</div><div class="cat-sub">2 protocolos</div></div>
+        <div class="cat-btn" onclick="showCat('asistencia')"><div class="cat-icon">📋</div><div class="cat-label">Ausentismo y deserción</div><div class="cat-sub">2 protocolos</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="cat-view" class="view">
+    <button class="back-btn" onclick="goHome()">← Volver a categorías</button>
+    <div class="sec-title" id="cat-title-label"></div>
+    <div id="proto-list"></div>
+  </div>
+
+  <div class="footer">
+    Protocolos GCBA · Esc. Técnica 17 DE 13 "Cornelio Saavedra" · Uso interno docente
+  </div>
+
+</div>
+
+<script>
+const D = {
+  violencia: {
+    label: "Violencia y conflicto",
+    protos: [
+      {
+        title: "Pelea o agresión física entre estudiantes",
+        sub: "Incluye situaciones dentro o fuera del taller",
+        badge: "bd", bt: "Urgente",
+        steps: [
+          { u:1, t: "<b>Intervenir de inmediato:</b> separar físicamente con calma y firmeza. No exponerse a riesgo propio." },
+          { t: "<b>Asegurar el espacio:</b> si ocurre en taller, apagar equipos y retirar al grupo del área." },
+          { t: "<b>Notificar al preceptor y al directivo en el acto.</b> No actuar en soledad." },
+          { t: "<b>Registrar por escrito:</b> fecha, hora, lugar (aula / taller / patio), personas, descripción." },
+          { t: "<b>Avisar a las familias</b> con intervención del equipo directivo." },
+          { t: "<b>Derivar al EOE</b> para seguimiento de ambas partes." }
+        ],
+        note: "Las sanciones se aplican según el Acuerdo Escolar de Convivencia (AEC) vigente, con intervención del equipo directivo. No sancionar de forma unilateral.",
+        tec: "En taller: el docente técnico debe asegurar que ningún equipo quede en funcionamiento desatendido antes de intervenir."
+      },
+      {
+        title: "Acoso entre pares (bullying / ciberbullying)",
+        sub: "Hostigamiento físico, verbal o digital reiterado",
+        badge: "bw", bt: "Seguimiento",
+        steps: [
+          { t: "<b>Registrar y documentar:</b> frecuencia, canales (WhatsApp, redes), actores involucrados." },
+          { t: "<b>Escuchar al estudiante afectado en privado.</b> No citar a víctima y agresor juntos sin EOE." },
+          { t: "<b>Notificar al EOE y al directivo.</b>" },
+          { t: "<b>Comunicar a las familias</b> con acompañamiento institucional." },
+          { t: "Si hay difusión de imágenes íntimas de menores (sexting): el directivo hace <b>denuncia penal</b> y activa CDNNyA <b>102</b>." },
+          { t: "Acordar plan de seguimiento con el EOE." }
+        ],
+        note: "Trabajar en prevención: ciudadanía digital, respeto en el uso de grupos de clase y redes institucionales."
+      },
+      {
+        title: "Agresión o violencia docente-estudiante",
+        sub: "Agresión verbal, física o simbólica en cualquier dirección",
+        badge: "bd", bt: "Urgente",
+        steps: [
+          { u:1, t: "<b>Si otro docente es el agresor:</b> reportar al directivo de inmediato, no mediar." },
+          { u:1, t: "<b>Si el docente es agredido:</b> retirarse de la situación, notificar al directivo." },
+          { t: "<b>Preservar la seguridad del estudiante</b> mientras se espera intervención institucional." },
+          { t: "<b>Registro escrito</b> detallado y fechado." },
+          { t: "El directivo informa al supervisor y activa el canal institucional correspondiente." }
+        ],
+        note: "El GCBA dispone de canales de denuncia institucional. Toda situación debe quedar documentada."
+      }
+    ]
+  },
+  salud: {
+    label: "Salud y urgencias",
+    protos: [
+      {
+        title: "Accidente o emergencia médica",
+        sub: "Caídas, cortes, quemaduras, desmayos, convulsiones",
+        badge: "bd", bt: "Urgente",
+        steps: [
+          { u:1, t: "<b>Llamar al SAME 107</b> o Emergencias 911 ante riesgo de vida." },
+          { u:1, t: "<b>No mover al estudiante</b> si hay posible lesión de columna o traumatismo craneal." },
+          { t: "<b>Avisar al directivo de inmediato.</b> Pedir la carpeta médica si está disponible." },
+          { t: "<b>Contactar a la familia</b> en paralelo." },
+          { t: "<b>Registrar</b> hora, circunstancias y acciones tomadas." }
+        ],
+        note: "No administrar medicación salvo autorización expresa de la familia y orden médica archivada. No trasladar al estudiante sin asistencia médica presente.",
+        tec: "En talleres: ante quemaduras eléctricas o químicas, cortar la fuente de energía PRIMERO antes de asistir al estudiante. Usar el botiquín según las normas de seguridad e higiene industrial.",
+        contacts: [{l:"SAME",n:"107"},{l:"Emergencias",n:"911"}]
+      },
+      {
+        title: "Consumo de sustancias en la escuela",
+        sub: "Alcohol, drogas u otras sustancias dentro del establecimiento",
+        badge: "bw", bt: "Protocolo específico",
+        steps: [
+          { t: "<b>Asegurar la integridad física</b> del estudiante. Si hay riesgo físico, llamar al 107." },
+          { u:1, t: "<b>Si el estudiante está en taller:</b> retirarlo del área de trabajo de inmediato por seguridad." },
+          { t: "<b>No confrontar ni exponer</b> al estudiante frente al grupo." },
+          { t: "<b>Notificar al directivo y al EOE</b> de forma discreta y urgente." },
+          { t: "El directivo activa el protocolo de consumo del GCBA e informa a la familia." },
+          { t: "La intervención tiene <b>enfoque de salud, no punitivo.</b>" }
+        ],
+        note: "Un estudiante bajo efectos de sustancias no puede permanecer en taller ni laboratorio bajo ninguna circunstancia. Esto aplica también a práctica profesionalizante y salidas educativas."
+      },
+      {
+        title: "Crisis de salud mental",
+        sub: "Crisis emocional, autolesiones, ideación suicida",
+        badge: "bd", bt: "Urgente",
+        steps: [
+          { u:1, t: "<b>No dejar solo al estudiante.</b> Asignar un adulto de confianza." },
+          { u:1, t: "<b>Notificar al directivo y al EOE de inmediato.</b>" },
+          { t: "<b>Escuchar sin minimizar.</b> No prometer confidencialidad absoluta. Validar sin amplificar." },
+          { t: "<b>Contactar a la familia</b> con acompañamiento del EOE." },
+          { u:1, t: "Si hay riesgo inmediato de vida: <b>SAME 107</b> y Centro de Asistencia al Suicida <b>135</b>." },
+          { t: "<b>Registrar</b> lo ocurrido y las acciones tomadas." }
+        ],
+        note: "No interrogar sobre el método. No confrontar. Evitar dejar al estudiante en espacios con herramientas o equipos.",
+        contacts: [{l:"SAME",n:"107"},{l:"Asistencia al suicida",n:"135"}]
+      }
+    ]
+  },
+  vulneracion: {
+    label: "Vulneración de derechos",
+    protos: [
+      {
+        title: "Sospecha de abuso o maltrato",
+        sub: "Indicios físicos, emocionales o conductuales",
+        badge: "bd", bt: "Denuncia obligatoria",
+        steps: [
+          { t: "<b>Observar y registrar</b> indicadores: marcas, cambios de conducta, relatos, ausentismo." },
+          { t: "<b>Escuchar al estudiante</b> si viene a hablar. Creerle. No interrogar ni revictimizar." },
+          { u:1, t: "<b>Notificar al directivo de inmediato.</b> La denuncia es obligatoria por ley." },
+          { u:1, t: "El directivo denuncia ante el <b>CDNNyA: 102</b>." },
+          { t: "<b>No comunicar a la familia</b> si el presunto agresor pertenece a ella." },
+          { t: "Articular con el EOE para acompañamiento y seguimiento." }
+        ],
+        note: "No se requiere certeza para denunciar, basta el indicio razonable. Los docentes son agentes de protección de derechos.",
+        contacts: [{l:"CDNNyA",n:"102"}]
+      },
+      {
+        title: "Vulnerabilidad social o económica",
+        sub: "Situación de calle, hambre, abandono, trabajo infantil",
+        badge: "bw", bt: "Derivación",
+        steps: [
+          { t: "<b>Registrar indicadores:</b> higiene, alimentación, vestimenta, relatos del estudiante." },
+          { t: "<b>Notificar al EOE y al directivo</b> para activar recursos institucionales." },
+          { t: "Articular con el Trabajo Social de la escuela o del CEADIE si corresponde." },
+          { t: "El directivo puede comunicar al <b>CDNNyA 102</b> ante situación de desamparo." },
+          { t: "<b>No exponer al estudiante</b> ni generar estigma en el grupo." }
+        ],
+        note: "En escuelas técnicas: si el estudiante refiere trabajar en condiciones peligrosas, reportar al EOE para intervención y posible articulación con organismos laborales.",
+        tec: "Atención especial a situaciones de trabajo adolescente que interfieran con la escolaridad o impliquen riesgos laborales."
+      },
+      {
+        title: "Embarazo y maternidad/paternidad adolescente",
+        sub: "Estudiantes embarazadas o con hijos",
+        badge: "bi", bt: "Acompañamiento",
+        steps: [
+          { t: "<b>Garantizar la continuidad escolar.</b> El embarazo no es causal de exclusión bajo ningún concepto." },
+          { t: "<b>Notificar al EOE y al directivo</b> para activar el plan de acompañamiento." },
+          { t: "Articular adaptaciones pedagógicas necesarias según avance del embarazo." },
+          { t: "<b>En taller:</b> evaluar con la dirección y el EOE las tareas que pueden realizarse de forma segura." },
+          { t: "Comunicar a la familia con acompañamiento institucional." }
+        ],
+        note: "La alumna embarazada o en período de lactancia tiene derecho a permanecer en la escuela y recibir los mismos contenidos. Coordinar con el equipo directivo las adecuaciones necesarias en el espacio práctico.",
+        contacts: [{l:"CDNNyA",n:"102"}]
+      }
+    ]
+  },
+  taller: {
+    label: "Taller y laboratorio",
+    protos: [
+      {
+        title: "Accidente con herramientas o maquinaria",
+        sub: "Cortes, atrapamientos, quemaduras, golpes eléctricos",
+        badge: "bd", bt: "Urgente",
+        steps: [
+          { u:1, t: "<b>Cortar la fuente de energía</b> (eléctrica, neumática, mecánica) antes de asistir al estudiante." },
+          { u:1, t: "<b>Llamar al SAME 107</b> de inmediato si hay herida grave o pérdida de conciencia." },
+          { t: "<b>No mover al estudiante</b> si hay riesgo de lesión mayor hasta que llegue asistencia médica." },
+          { t: "<b>Aplicar primeros auxilios básicos</b> si el docente está capacitado y es seguro hacerlo." },
+          { t: "<b>Notificar al directivo de inmediato</b> y contactar a la familia." },
+          { t: "<b>Registrar el accidente:</b> hora, herramienta involucrada, circunstancias, testigos." }
+        ],
+        note: "Todo accidente en taller debe documentarse en el libro de actas y notificarse a la supervisión. El seguro escolar cubre accidentes en horario y actividades escolares.",
+        tec: "El docente a cargo del taller es responsable de las condiciones de seguridad e higiene del espacio. Verificar EPP (equipo de protección personal) al inicio de cada clase.",
+        contacts: [{l:"SAME",n:"107"},{l:"Emergencias",n:"911"}]
+      },
+      {
+        title: "Incumplimiento de normas de seguridad",
+        sub: "Uso incorrecto de EPP, actitudes de riesgo en el taller",
+        badge: "bw", bt: "Intervención docente",
+        steps: [
+          { u:1, t: "<b>Detener la actividad de inmediato</b> si hay riesgo concreto para el estudiante o el grupo." },
+          { t: "<b>Retirar al estudiante del área de trabajo</b> mientras se evalúa la situación." },
+          { t: "<b>Reponer las condiciones de seguridad</b> antes de retomar la actividad." },
+          { t: "<b>Registrar el incidente</b> en el cuaderno de taller o actas según corresponda." },
+          { t: "Si el comportamiento es reiterado: <b>notificar al directivo</b> y aplicar el AEC." }
+        ],
+        note: "El docente tiene facultad y obligación de suspender toda actividad cuando las condiciones de seguridad no estén garantizadas.",
+        tec: "Las normas de seguridad e higiene industrial son de cumplimiento obligatorio. Su incumplimiento reiterado puede implicar la inhabilitación temporal del estudiante para trabajar en el espacio práctico."
+      },
+      {
+        title: "Daño o robo de materiales y herramientas",
+        sub: "Pérdida, rotura o sustracción de equipamiento escolar",
+        badge: "bi", bt: "Registro institucional",
+        steps: [
+          { t: "<b>Verificar el hecho</b> y documentarlo: qué se dañó o sustrajo, cuándo, circunstancias." },
+          { t: "<b>Notificar al directivo y al preceptor</b> de manera inmediata." },
+          { t: "El directivo evalúa si corresponde hacer una <b>denuncia policial.</b>" },
+          { t: "<b>No acusar ni señalar públicamente</b> a ningún estudiante sin evidencia verificada." },
+          { t: "Registrar en el libro de actas del taller." }
+        ],
+        note: "El patrimonio escolar es bien público. El registro detallado protege tanto a los docentes como a los estudiantes ante posibles situaciones legales."
+      }
+    ]
+  },
+  convivencia: {
+    label: "Convivencia escolar",
+    protos: [
+      {
+        title: "Conflicto en el aula o en el taller",
+        sub: "Alteración del clima, indisciplina, discusiones",
+        badge: "bi", bt: "Intervención docente",
+        steps: [
+          { t: "<b>Intervenir desde el rol docente:</b> límites claros, tono firme y calmo." },
+          { t: "<b>En taller:</b> pausar la actividad práctica si el conflicto afecta la seguridad del espacio." },
+          { t: "<b>Escuchar las partes por separado</b> cuando sea posible." },
+          { t: "Aplicar las pautas del <b>Acuerdo Escolar de Convivencia (AEC)</b> de la institución." },
+          { t: "Si escala o se reitera: <b>notificar al EOE y al directivo.</b>" },
+          { t: "<b>Registrar</b> si se reitera o si involucra sanciones." }
+        ],
+        note: "La gestión del conflicto es pedagógica. Priorizar el diálogo y la reflexión antes que la expulsión del espacio educativo."
+      },
+      {
+        title: "Uso inapropiado de tecnología",
+        sub: "Celular, redes sociales, contenido inapropiado",
+        badge: "bi", bt: "Regulación",
+        steps: [
+          { t: "<b>Aplicar la normativa vigente</b> sobre uso de celulares (Res. CABA)." },
+          { t: "<b>En taller:</b> el uso del celular con maquinaria en funcionamiento es una falta de seguridad. Registrar y notificar." },
+          { t: "<b>Abordar pedagógicamente</b> si el contenido detectado involucra a pares." },
+          { t: "Si hay imágenes íntimas o sexting de menores: <b>notificar al directivo</b> para denuncia penal." },
+          { u:1, t: "Si hay grooming o explotación: denuncia penal y activar <b>CDNNyA 102</b>." },
+          { t: "<b>No visualizar ni compartir</b> el material comprometido más allá de lo necesario." }
+        ],
+        note: "Trabajar en prevención: ciudadanía digital, uso responsable de grupos de WhatsApp de clase y redes institucionales."
+      }
+    ]
+  },
+  asistencia: {
+    label: "Ausentismo y deserción",
+    protos: [
+      {
+        title: "Ausentismo reiterado e injustificado",
+        sub: "Inasistencias frecuentes sin justificación",
+        badge: "bw", bt: "Seguimiento",
+        steps: [
+          { t: "<b>Registrar inasistencias</b> desde el primer día. No normalizar la ausencia." },
+          { t: "A partir de <b>5 inasistencias injustificadas consecutivas:</b> notificar al directivo y al preceptor." },
+          { t: "<b>Intentar contacto con la familia</b> por todos los medios disponibles." },
+          { t: "Derivar al <b>EOE</b> para diagnóstico e intervención." },
+          { t: "Si no hay contacto y hay sospecha de vulneración: activar <b>CDNNyA 102</b>." }
+        ],
+        note: "En escuelas técnicas, el ausentismo en taller impacta directamente en la acreditación de competencias. La atención temprana es clave para evitar la deserción.",
+        tec: "Coordinar con el equipo directivo la posibilidad de instancias de recuperación práctica cuando el ausentismo fue por causa justificada.",
+        contacts: [{l:"CDNNyA",n:"102"}]
+      },
+      {
+        title: "Riesgo de abandono escolar",
+        sub: "Señales de desenganche, repitencia, sobreedad",
+        badge: "bs", bt: "Preventivo",
+        steps: [
+          { t: "<b>Detectar señales tempranas:</b> desinterés, caída en el rendimiento, conflictos frecuentes." },
+          { t: "<b>Conversar en privado</b> con el/la estudiante. Escuchar sin juzgar." },
+          { t: "<b>Notificar al EOE y al preceptor</b> para articular una respuesta institucional." },
+          { t: "Evaluar si hay factores externos: trabajo, familia, distancia, situación económica." },
+          { t: "Activar <b>recursos disponibles:</b> becas, tutorías, adecuaciones curriculares." }
+        ],
+        note: "Muchos estudiantes que se desenganchan del aula mantienen motivación en el espacio práctico. El vínculo con el taller y el docente técnico es un factor protector clave ante el riesgo de abandono."
+      }
+    ]
+  }
+};
+
+function goHome() {
+  document.getElementById('home-view').classList.add('active');
+  document.getElementById('cat-view').classList.remove('active');
+  document.getElementById('search-input').value = '';
+  const sr = document.getElementById('search-results');
+  sr.innerHTML = '';
+  document.getElementById('urgentes-section').style.display = '';
+  document.getElementById('cat-section').style.display = '';
+}
+
+function showCat(cat) {
+  const d = D[cat];
+  document.getElementById('cat-title-label').textContent = d.label;
+  document.getElementById('proto-list').innerHTML = renderProtos(d.protos);
+  document.getElementById('home-view').classList.remove('active');
+  document.getElementById('cat-view').classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function renderProtos(protos) {
+  return protos.map(p => `
+    <div class="protocol-card">
+      <div class="protocol-header" onclick="toggle(this)">
+        <div class="ph-left">
+          <div class="ptitle">${p.title}</div>
+          <div class="psub">${p.sub}</div>
+        </div>
+        <div class="ph-right">
+          <span class="pbadge ${p.badge}">${p.bt}</span>
+          <span class="chevron">▶</span>
+        </div>
+      </div>
+      <div class="protocol-body">
+        <ul class="steps">
+          ${p.steps.map((s,i) => `<li class="step"><div class="sn ${s.u?'u':''}">${i+1}</div><div class="st">${s.t}</div></li>`).join('')}
+        </ul>
+        ${p.tec ? `<div class="tec-box"><b>Especificidad técnica:</b> ${p.tec}</div>` : ''}
+        ${p.note ? `<div class="note-box">${p.note}</div>` : ''}
+        ${p.contacts ? p.contacts.map(c => `<div class="contact-row">📞 <b>${c.l}:</b> <a href="tel:${c.n}">${c.n}</a></div>`).join('') : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggle(header) {
+  const body = header.nextElementSibling;
+  const ch = header.querySelector('.chevron');
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  ch.classList.toggle('open', !isOpen);
+}
+
+function filterP(query) {
+  const q = query.toLowerCase().trim();
+  const sr = document.getElementById('search-results');
+  const cs = document.getElementById('cat-section');
+  const us = document.getElementById('urgentes-section');
+  if (!q) {
+    sr.innerHTML = '';
+    cs.style.display = '';
+    us.style.display = '';
+    return;
+  }
+  cs.style.display = 'none';
+  us.style.display = 'none';
+  let results = [];
+  Object.values(D).forEach(cat => {
+    cat.protos.forEach(p => {
+      const haystack = [p.title, p.sub, p.note||'', p.tec||'', ...p.steps.map(s=>s.t)].join(' ').toLowerCase();
+      if (haystack.includes(q)) results.push(p);
+    });
+  });
+  sr.innerHTML = results.length
+    ? renderProtos(results)
+    : '<div class="empty">No se encontraron protocolos para esa búsqueda.</div>';
+}
+</script>
+</body>
+</html>
